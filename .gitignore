@@ -1,0 +1,17 @@
+# Signing keys — NEVER commit
+*.keystore
+*.jks
+keystore.properties
+
+# Build output
+dist/
+build/
+*.apk
+*.aab
+*.idsig
+
+# Local tooling / OS
+.gradle/
+local.properties
+.DS_Store
+*.log
