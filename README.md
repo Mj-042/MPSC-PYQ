@@ -107,14 +107,18 @@ The bank was compiled question-by-question from official MPSC papers and
 final answer keys, cross-checked against the source PDFs MJ uploaded while
 building the original MPSC PYQ Space — one PDF per subject:
 
-| Source PDF uploaded by MJ | Book questions | How it was used |
+This is a **private repository**. The compressed source PDFs are attached
+to the [**books-v1** release](https://github.com/Mj-042/MPSC-PYQ/releases/tag/books-v1)
+and downloadable from there:
+
+| Source PDF uploaded by MJ | Book questions | Compressed PDF |
 | --- | ---: | --- |
-| Combine Polity | 401 | Merged duplicates, added new questions, detailed explanations |
-| Combine History (India + Maharashtra) | 531 | Same, chapter by chapter |
-| Combine Economy | 423 | Same; chapter 16 is notes only, no questions |
-| Combine Geography (Maharashtra + India) | 517 | Same; no World Geography section in that PDF |
-| Combine Science (Biology · Chemistry · Physics) | 529 | Same; Physics chapter 11 is notes only |
-| Maths & Reasoning (separate book, not Combine) | 504 | Questions + answer keys from the PDF; worked solutions written for the app |
+| Combine Polity | 401 | ⚠️ PDF not present locally — not in books-v1 yet |
+| Combine History (India + Maharashtra) | 531 | ⚠️ PDF not present locally — not in books-v1 yet |
+| Combine Economy | 423 | [⬇️ Combine-Economy.pdf](https://github.com/Mj-042/MPSC-PYQ/releases/download/books-v1/Combine-Economy.pdf) · ~53 MB |
+| Combine Geography (Maharashtra + India) | 517 | [⬇️ Combine-Geography.pdf](https://github.com/Mj-042/MPSC-PYQ/releases/download/books-v1/Combine-Geography.pdf) · ~44 MB |
+| Combine Science (Biology · Chemistry · Physics) | 529 | [⬇️ Combine-Science.pdf](https://github.com/Mj-042/MPSC-PYQ/releases/download/books-v1/Combine-Science.pdf) · ~35 MB |
+| Maths & Reasoning (separate book, not Combine) | 504 | [⬇️ Combine-Maths-Reasoning.pdf](https://github.com/Mj-042/MPSC-PYQ/releases/download/books-v1/Combine-Maths-Reasoning.pdf) · ~9 MB |
 | Current Affairs | — | No Combine book exists for it; questions come from official papers |
 
 Each PDF was reconciled exactly: duplicates merged onto the existing card
@@ -123,11 +127,11 @@ or cut-off items listed rather than guessed. Known gaps are documented in
 the app data — for example one missing Economy scan page and a handful of
 cut-off year tags that were left unknown on purpose.
 
-> ⚠️ **The source PDFs themselves are not in this repository and are not
-> offered for download here.** They are published books; the rights belong
-> to their publishers and authors. This repo contains the app code and the
-> compiled question database only. Official papers and final keys are
-> published by MPSC at [mpsc.gov.in](https://mpsc.gov.in/).
+> 🔒 **Private repo:** the compressed source PDFs above live in the
+> books-v1 release assets for MJ's own study use. They are published
+> books; the rights belong to their publishers and authors — please do
+> not redistribute them. Official papers and final keys are published
+> by MPSC at [mpsc.gov.in](https://mpsc.gov.in/).
 
 ---
 
