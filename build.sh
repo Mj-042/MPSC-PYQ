@@ -4,6 +4,9 @@
 #   full = with 1,887 original question images (~50 MB)
 #   lite = without original images (~6 MB)
 # Env: ANDROID_SDK (or ANDROID_HOME), JAVA_HOME, KEYSTORE, KEY_ALIAS,
+#      WWW_ASSETS (dir with fonts/photos -> assets/www/assets, if not in repo),
+#      CROPS_DIR (dir with original-question .webp crops, full variant),
+#      RES_ASSETS (dir with recovered icon pngs -> res/, if not in repo),
 #      KEYSTORE_PASSWORD, KEY_PASSWORD. Without KEYSTORE a local debug
 #      keystore is generated at ./debug.keystore (gitignored, never commit it).
 set -euo pipefail
@@ -20,8 +23,16 @@ case "$VARIANT" in full|lite) ;; *) echo "Variant must be full or lite"; exit 1;
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/stage" "$WORK/classes" "$WORK/dex" "$(dirname "$ROOT/$OUT")" 2>/dev/null || mkdir -p "$(dirname "$OUT")"
 cp -r "$ROOT/app/AndroidManifest.xml" "$ROOT/app/res" "$ROOT/app/assets" "$WORK/stage/"
+if [ -n "${RES_ASSETS:-}" ]; then cp -r "$RES_ASSETS"/. "$WORK/stage/res/"; fi
+[ -f "$WORK/stage/res/drawable-nodpi/ic_launcher_foreground.png" ] || [ -f "$WORK/stage/res/drawable/ic_launcher_foreground.png" ] || { echo "Launcher foreground icon missing from repo: set RES_ASSETS to recovered icon pngs (from the previous release APK res/)."; exit 1; }
+if [ ! -d "$WORK/stage/assets/www/assets" ] && [ -n "${WWW_ASSETS:-}" ]; then
+  cp -r "$WWW_ASSETS" "$WORK/stage/assets/www/assets"
+fi
+[ -d "$WORK/stage/assets/www/assets" ] || echo "WARNING: assets/www/assets (fonts/photos) missing — set WWW_ASSETS to a recovered copy or the app falls back to system fonts."
 if [ "$VARIANT" = full ]; then
-  cp -r "$ROOT/variants/full/crops" "$WORK/stage/assets/www/crops"
+  CROPS_SRC="${CROPS_DIR:-$ROOT/variants/full/crops}"
+  [ -d "$CROPS_SRC" ] || { echo "Full variant needs the original-question crops: set CROPS_DIR (or restore variants/full/crops). They are not in git; recover them from the previous Full release APK (assets/www/crops)."; exit 1; }
+  cp -r "$CROPS_SRC" "$WORK/stage/assets/www/crops"
 else
   # Lite: no crop images. Empty manifest hides all image UI gracefully;
   # remove the Original-image search filter and fix the About line;

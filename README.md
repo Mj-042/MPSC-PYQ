@@ -6,7 +6,7 @@
 
 **4,749 previous-year questions · Marathi ⇄ English · detailed explanations · revision that remembers what you forget**
 
-![Release](https://img.shields.io/badge/release-v5.0.4-8C0902?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-v5.1.0-8C0902?style=for-the-badge)
 ![Questions](https://img.shields.io/badge/questions-4%2C749-E6A341?style=for-the-badge)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-2c7355?style=for-the-badge)
 ![Offline](https://img.shields.io/badge/works-100%25_offline-256d9e?style=for-the-badge)
@@ -26,15 +26,38 @@ Two builds, same question bank. Pick by phone storage, not by content:
 
 | Build | Size | What's inside | Download |
 | --- | ---: | --- | --- |
-| 🏔️ **Full** | ~50 MB | All 4,749 questions **plus 1,887 original question-paper images** | [⬇️ SahyadriQuest-full.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.0.4/SahyadriQuest-full.apk) |
-| 🪶 **Lite** | ~6 MB | All 4,749 questions, no paper images (34 image-only questions show a notice instead) | [⬇️ SahyadriQuest-lite.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.0.4/SahyadriQuest-lite.apk) |
+| 🏔️ **Full** | ~50 MB | All 4,749 questions **plus 1,887 original question-paper images** | [⬇️ SahyadriQuest-full.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.1.0/SahyadriQuest-full.apk) |
+| 🪶 **Lite** | ~6 MB | All 4,749 questions, no paper images (34 image-only questions show a notice instead) | [⬇️ SahyadriQuest-lite.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.1.0/SahyadriQuest-lite.apk) |
 | 🚀 **All versions** | — | Release notes and older builds | [GitHub Releases](https://github.com/Mj-042/MPSC-PYQ/releases) |
 
 **Install:** download an APK → open it on Android 8.0+ → allow install from
 your browser/file manager if Android asks → **Install**. First launch asks
 your name, a theme and a daily target. No account, no sign-up, no internet
-permission. Updating later? Install the new APK over the old one and your
-progress stays.
+permission.
+
+> ⚠️ **Updating from v5.0.4 or older? Read this first.** v5.1.0 is signed
+> with a **new signing key**, so Android will not install it over the old
+> app. **Uninstall the old app first, then install v5.1.0.** Local progress
+> (attempts, bookmarks, streak, settings) lives inside the old app and
+> **will be lost unless you export a backup first** (More → backup/export,
+> then import it in the new install). Future updates will install over
+> v5.1.0 normally and keep your progress.
+
+### ✨ What's new in v5.1.0
+
+- **Smoother on low-end phones (e.g. Samsung Galaxy M11):** the app now
+  detects low-memory / data-saver / reduced-motion devices and switches to
+  a lighter rendering path — no glass blur behind the dock and question
+  toolbar, no grain overlay, flat card backgrounds, cheaper shadows, no
+  entrance or infinite animations, no auto-scrolling fact carousel, and
+  fewer background writes. Same themes and layout, much less repaint work.
+  On stronger phones nothing changes.
+- **Theme contrast fixes across all 6 themes × Light / Bistre dark / Black:**
+  progress tracks, heatmap empty cells, fact dots and path nodes are visible
+  again in light pastel themes; option borders and the keyboard focus ring
+  no longer wash out; placeholders, locked achievements, zero-count tiles
+  and disabled buttons are readable instead of faded away.
+- Timer screens update the DOM only when the displayed second changes.
 
 ---
 
@@ -173,7 +196,11 @@ export ANDROID_SDK=$HOME/Android/Sdk
 
 Set `KEYSTORE`, `KEY_ALIAS`, `KEYSTORE_PASSWORD` and `KEY_PASSWORD` to sign
 with your own key; otherwise a local debug keystore is generated. Never
-commit a keystore.
+commit a keystore. The fonts/photos (`app/assets/www/assets/`) and the Full
+build's crops (`variants/full/crops/`) are not in git; point `WWW_ASSETS`,
+`CROPS_DIR` and `RES_ASSETS` (launcher icon PNGs) at recovered copies
+(e.g. extracted from the previous release APK) when building from a
+fresh clone.
 
 ---
 

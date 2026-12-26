@@ -1247,6 +1247,71 @@ body.dark .wktrack,body.black .wktrack{background:#202020;border-color:#3a3a3a}
 body.dark .wkday.today .d,body.black .wkday.today .d{color:#fff}
 .wkfoot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--mut)}
 @media(max-width:380px){.wkchart{gap:5px}.wktrack{height:50px}.wkline{top:20px}}
+
+/* ===== v5.1.0 theme-contrast + Galaxy M11 / low-end performance pass =====
+   Theme identity unchanged. Fixes: washed-out tracks/dots/placeholders,
+   invisible focus ring + option borders in light pastel themes, dimmed
+   locked/zero/disabled states. Low-end path (body.lowend, set from
+   deviceMemory / Save-Data / reduced-motion): no backdrop blur, no grain
+   layer, flat backgrounds, cheap shadows, no entrance/infinite animation. */
+::placeholder{color:var(--mut);opacity:1}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.opt{border-color:color-mix(in srgb,var(--acc2) 42%,var(--line))}
+body.dark .opt,body.black .opt{border-color:color-mix(in srgb,var(--acc2) 38%,var(--line))}
+.opt.correct{border-color:var(--good)} .opt.wrong{border-color:var(--bad)}
+.mrow.sel{outline-color:var(--acc)} .mrow.paired{border-color:var(--acc)}
+.bar,.timerbar,.yrbar{background:color-mix(in srgb,var(--mut) 24%,var(--soft))}
+.seg i,.qprog i{background:color-mix(in srgb,var(--mut) 26%,var(--soft))}
+body.black .seg i,body.black .qprog i,body.black .bar,body.black .timerbar,body.black .yrbar{background:#333}
+.heat i{background:color-mix(in srgb,var(--mut) 20%,var(--soft))}
+body.black .heat i{background:#2b2b2b}
+.heat i.l1{background:color-mix(in srgb,var(--gold) 55%,var(--soft))}
+.heat i.l2{background:var(--gold)} .heat i.l3{background:var(--acc2)} .heat i.l4{background:var(--acc)}
+.factdots i{background:color-mix(in srgb,var(--mut) 55%,transparent)}
+.factdots button.on i{background:var(--acc)}
+body.black .factdots i{background:#5a5a5a} body.black .factdots button.on i{background:var(--butter)}
+.path .node{background:color-mix(in srgb,var(--mut) 18%,var(--soft));color:var(--ink)}
+.path .link{background:color-mix(in srgb,var(--mut) 26%,var(--soft))}
+.path .node.done{background:var(--acc2);color:var(--onacc)} .path .link.done{background:var(--acc2)}
+.ach.locked{opacity:.82} body.black .ach.locked{opacity:.85}
+.revtiles .zero{opacity:.78}
+.navbtn:disabled{opacity:.68}
+#livespill .heart-off{opacity:.75}
+.wktrack{border-color:color-mix(in srgb,var(--mut) 38%,var(--line))}
+.mprogtrack{background:color-mix(in srgb,var(--mut) 20%,var(--soft))}
+body.dark .mprogtrack,body.black .mprogtrack{background:#242424}
+.conf button.on{background:var(--butter);color:var(--onacc)}
+/* --- low-end devices (Galaxy M11 class): kill the repaint-heavy glass --- */
+body.lowend{background:var(--bg)}
+body.lowend::after{display:none}
+body.lowend nav,body.lowend .qtop,body.lowend .flashlang,body.lowend .achbanner,body.lowend .subjcard .count{
+ -webkit-backdrop-filter:none;backdrop-filter:none}
+body.lowend nav{background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+body.lowend .qtop{background:var(--bg);box-shadow:none}
+body.lowend .flashlang,body.lowend .achbanner{background:var(--card)}
+body.lowend .card,body.lowend .arena,body.lowend .folder,body.lowend .tile,body.lowend details,
+body.lowend .bubble,body.lowend .factcard,body.lowend .face,body.lowend .yrrow,body.lowend .ach{
+ background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.07);
+ border-color:color-mix(in srgb,var(--mut) 34%,var(--line))}
+body.lowend.dark .card,body.lowend.black .card,body.lowend.dark .arena,body.lowend.black .arena,
+body.lowend.dark .folder,body.lowend.black .folder,body.lowend.dark .tile,body.lowend.black .tile,
+body.lowend.dark details,body.lowend.black details,body.lowend.dark .bubble,body.lowend.black .bubble,
+body.lowend.dark .factcard,body.lowend.black .factcard,body.lowend.dark .face,body.lowend.black .face{
+ background:var(--card);box-shadow:none}
+body.lowend .btn,body.lowend nav button.on,body.lowend .deckhero,body.lowend .onboard .hero{
+ box-shadow:0 3px 10px rgba(0,0,0,.14)}
+body.lowend .card,body.lowend .arena,body.lowend .subjcard,body.lowend .tile,body.lowend .deckhero,
+body.lowend .big,body.lowend main.screen,body.lowend .verdict,body.lowend .seg i,body.lowend .heat i{
+ animation:none}
+body.lowend .pulse{animation:none}
+body.lowend .facttrack{transition-duration:.18s;will-change:auto}
+body.lowend .flipper{transition-duration:.28s}
+body.lowend *{scroll-behavior:auto}
+body.lowend .card,body.lowend .arena,body.lowend .folder,body.lowend .yrrow,body.lowend .ach{
+ content-visibility:auto;contain-intrinsic-size:auto 120px}
+@media (prefers-reduced-motion:reduce){
+ .card,.arena,.subjcard,.tile,.deckhero,.big,main.screen,.pulse{animation:none!important}
+ body::after{display:none}}
 </style></head><body class="no-dock">
 <main id="app">Loading your quest…</main>
 <nav id="dock" style="display:none"></nav>
@@ -1283,7 +1348,7 @@ function sanitizeState(){
 }
 sanitizeState();
 function saveNow(){_statsCache=null;if(_saveT){clearTimeout(_saveT);_saveT=null}try{localStorage.setItem('mpscpyq_v1',JSON.stringify(S))}catch(e){}}
-function save(){_statsCache=null;if(_saveT)return;_saveT=setTimeout(saveNow,250)}
+function save(){_statsCache=null;if(_saveT)return;_saveT=setTimeout(saveNow,LOWEND?900:400)}
 window.addEventListener('pagehide',()=>{if(window.captureOnboardDraft)captureOnboardDraft();saveNow()});window.addEventListener('beforeunload',()=>{if(window.captureOnboardDraft)captureOnboardDraft();saveNow()});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const todayKey=(d=new Date())=>d.toLocaleDateString('en-CA');
@@ -1309,7 +1374,8 @@ butter:{label:'Butter',acc:'#8a5a06',acc2:'#f2c14e',gold:'#f7d774',butter:'#ffe9
 sky:{label:'Sky',acc:'#256d9e',acc2:'#82c7ee',gold:'#a8dcf2',butter:'#cdeffb',bg:'#eef7fd',soft:'#dff0fb',line:'#aed8f0',card:'#fafeff',dacc:'#94dcff',dacc2:'#55b6e8',dgold:'#b3e6ff',dbutter:'#cdeffb',dbg:'#061521',dcard:'#0e2739',dsoft:'#173a52',dline:'#225474',bacc:'#bfeaff'}};
 const HEX2THEME={'#8c0902':'garnet','#2e7d4f':'mint','#5b4bc4':'lavender','#b14a36':'rose','#1565c0':'sky'};
 function themeKey(){if(THEMES[S.set.theme])return S.set.theme;return HEX2THEME[S.set.theme]||'garnet'}
-let _themeKey='';function applyTheme(){const t=THEMES[themeKey()];S.set.theme=themeKey();const mode=S.set.mode||(S.set.dark?'dark':'light');S.set.mode=mode;S.set.dark=mode!=='light';const _tk=S.set.theme+'|'+mode+'|'+S.set.anim;if(_tk===_themeKey)return;_themeKey=_tk;
+const LOWEND=(()=>{try{const dm=navigator.deviceMemory||0;return (dm>0&&dm<=4)||!!(navigator.connection&&navigator.connection.saveData)||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+let _themeKey='';function applyTheme(){document.body.classList.toggle('lowend',LOWEND);const t=THEMES[themeKey()];S.set.theme=themeKey();const mode=S.set.mode||(S.set.dark?'dark':'light');S.set.mode=mode;S.set.dark=mode!=='light';const _tk=S.set.theme+'|'+mode+'|'+S.set.anim;if(_tk===_themeKey)return;_themeKey=_tk;
  document.body.classList.toggle('dark',mode==='dark');document.body.classList.toggle('black',mode==='black');
  document.body.classList.toggle('anim-reduced',S.set.anim==='reduced');document.body.classList.toggle('anim-off',S.set.anim==='off');const r=document.documentElement.style;
  const dk=mode==='dark';
@@ -1367,11 +1433,11 @@ function plannedConf(tgt,wrongN,revN){const mc=mixCounts(tgt,wrongN,revN);const 
  const c={'Blind spot':0,'Lucky':0,'Shaky':0};q.forEach(id=>c[S.conf[id]]++);return{mc,ids:q,counts:c}}
 function clearConfTags(){if(!confCounts().total){toast('No confidence tags yet');return}showModal('Clear confidence tags?','All Blind spot / Lucky / Shaky tags will be removed from the Revision queue. Attempts and progress stay.',[
  {label:'Yes, clear tags',fn:()=>{S.conf={};S.confAt={};save();renderKeep();toast('Confidence tags cleared')}},{label:'Cancel',cls:'ghost'}])}
-function confetti(n=26){if(S.set.anim!=='full'||document.hidden)return;n=Math.min(n,18);const em=['spark','star','heart','flame','checkCircle'];const cols=['#e6a341','#d94f70','#2e9e68','#6a9fd8','#9a86d8'];for(let i=0;i<n;i++){const el=document.createElement('span');el.className='spark';el.innerHTML=ico(em[i%em.length]);el.style.color=cols[i%cols.length];
+function confetti(n=26){if(S.set.anim!=='full'||document.hidden||LOWEND)return;n=Math.min(n,18);const em=['spark','star','heart','flame','checkCircle'];const cols=['#e6a341','#d94f70','#2e9e68','#6a9fd8','#9a86d8'];for(let i=0;i<n;i++){const el=document.createElement('span');el.className='spark';el.innerHTML=ico(em[i%em.length]);el.style.color=cols[i%cols.length];
  el.style.left=(45+Math.random()*15)+'vw';el.style.top='42vh';el.style.setProperty('--dx',(Math.random()*260-130)+'px');el.style.setProperty('--dy',(-60-Math.random()*220)+'px');
  el.style.animationDelay=(Math.random()*.25)+'s';document.body.appendChild(el)}setTimeout(()=>document.querySelectorAll('.spark').forEach(x=>x.remove()),1500)}
 function countUps(){const els=[...document.querySelectorAll('[data-count]')];if(!els.length)return;
- if(S.set.anim!=='full'||document.hidden){els.forEach(el=>el.textContent=el.dataset.count);return}
+ if(S.set.anim!=='full'||document.hidden||LOWEND){els.forEach(el=>el.textContent=el.dataset.count);return}
  const items=els.map(el=>({el,end:+el.dataset.count})).filter(x=>x.end&&x.end<=5000);if(!items.length)return;const t0=performance.now();
  const step=t=>{const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);for(const x of items)x.el.textContent=Math.round(x.end*e);if(k<1&&!document.hidden)requestAnimationFrame(step)};requestAnimationFrame(step)}
 
@@ -1791,7 +1857,7 @@ function factGo(i,manual){
 function stopFactCarousel(){if(FACTCAR.timer){clearTimeout(FACTCAR.timer);FACTCAR.timer=null}}
 function startFactCarousel(){
  stopFactCarousel();
- if(!document.getElementById('facttrack')||document.hidden||!S.set||S.set.anim==='off')return;
+ if(!document.getElementById('facttrack')||document.hidden||!S.set||S.set.anim==='off'||LOWEND)return;
  const delay=Math.max(S.set.anim==='reduced'?8000:5000,FACTCAR.pauseUntil-Date.now());
  FACTCAR.timer=setTimeout(()=>{
   FACTCAR.timer=null;
@@ -1859,7 +1925,7 @@ function focusTick(){
  FOCUS.left=Math.max(0,Math.round((FOCUS.deadline-Date.now())/1000));
  const t=document.getElementById('focustime'),b=document.getElementById('focusbar');
  if(t)t.textContent=String(Math.floor(FOCUS.left/60)).padStart(2,'0')+':'+String(FOCUS.left%60).padStart(2,'0');
- if(b)b.style.width=Math.round((1-FOCUS.left/FOCUS.total)*100)+'%';
+ if(b){b.style.width='100%';b.style.transformOrigin='left';b.style.transform='scaleX('+Math.max(0,Math.min(1,1-FOCUS.left/FOCUS.total))+')'}
  if(FOCUS.left<=0){
   focusStopTimer();
   if(FOCUS.mode==='focus'){
@@ -2079,7 +2145,7 @@ window.onpopstate=e=>{
  view=nv;_curSub=nsub;
  if(nsub==='years')return vYears();
  restoreTab(tabOf(nv))};
-async function render(){_renderGen++;stopAmbient();clearTimeout(searchTimer);if(_bgObs){_bgObs.disconnect();_bgObs=null}if(SES&&SES.timer){clearInterval(SES.timer);SES.timer=null;if(SES.deadline&&!SES.ended&&!SES.pausedAt)SES.pausedAt=Date.now()}if(view!=='focus')focusStopTimer();applyTheme();setTimeout(countUps,30);if(!S.set.name){setDockVisible(false);return vOnboard()}dock();window.scrollTo(0,0);if(S.set.anim==='full'){app.classList.remove('screen');void app.offsetWidth;app.classList.add('screen')}
+async function render(){_renderGen++;stopAmbient();clearTimeout(searchTimer);if(_bgObs){_bgObs.disconnect();_bgObs=null}if(SES&&SES.timer){clearInterval(SES.timer);SES.timer=null;if(SES.deadline&&!SES.ended&&!SES.pausedAt)SES.pausedAt=Date.now()}if(view!=='focus')focusStopTimer();applyTheme();setTimeout(countUps,30);if(!S.set.name){setDockVisible(false);return vOnboard()}dock();window.scrollTo(0,0);if(S.set.anim==='full'&&!LOWEND){app.classList.remove('screen');void app.offsetWidth;app.classList.add('screen')}
  if(view==='today')return vToday();if(view==='subjects')return vSubjects();if(view==='arena')return vArena();if(view==='journey')return vJourney();if(view==='more')return vMore();if(view==='focus')return vFocus();return vToday();}
 function vOnboard(){const st=stats();app.innerHTML=`<div class="onboard">
  <div class="hero"><div class="eyebrow">MPSC PYQ · Sahyadri Quest · Offline</div><h1>Your prelims quest starts here ${ico('spark')}</h1>
@@ -2395,7 +2461,7 @@ function vMore(){app.innerHTML=`<div class="eyebrow">Settings & backup</div><h1>
  <label class="mut">Sound effects — off by default. Turn on for correct, wrong, heart lost & tab change only; no sound on every touch (offline)</label><div><button class="chip sndchip ${S.set.sound?'on':''}" onclick="setSound(true)">On</button><button class="chip sndchip ${!S.set.sound?'on':''}" onclick="setSound(false)">Off</button></div></div>
  <div class="card"><h2>${ico('archive')} Progress backup</h2><p class="mut">Progress is saved on this phone automatically, fully offline.</p>
  <button class="btn alt" onclick="exportData()">${ico('download')} Copy backup</button><textarea id="imp" rows="3" placeholder="Paste backup to import"></textarea><button class="btn ghost" onclick="importData()">${ico('upload')} Import backup</button></div>
- <div class="card"><h2>${ico('info')} About</h2><p><b>Sahyadri Quest</b> · MPSC PYQ v5.0.4 · 4,749 questions · 2,801 detailed explanations · 1,887 original question images · Exam 24 Jan 2027<br><span class="mut">Works fully offline. No internet needed.</span></p>
+ <div class="card"><h2>${ico('info')} About</h2><p><b>Sahyadri Quest</b> · MPSC PYQ v5.1.0 · 4,749 questions · 2,801 detailed explanations · 1,887 original question images · Exam 24 Jan 2027<br><span class="mut">Works fully offline. No internet needed.</span></p>
  <p><b>Open source on GitHub</b><br><a href="https://github.com/Mj-042/MPSC-PYQ" onclick="return openGitHub(event)" style="color:var(--acc);font-weight:700;word-break:break-all">github.com/Mj-042/MPSC-PYQ</a></p>
  <button class="btn alt" onclick="openGitHub(event)">${ico('upload')} View GitHub repository</button>
  <button class="btn ghost" onclick="confirmReset()">${ico('refresh')} Reset progress</button>
@@ -2412,7 +2478,7 @@ function startSession(input,opt={}){if(SES&&SES.timer)clearInterval(SES.timer);s
  input.forEach(x=>{if(typeof x==='object')SHARDQ[x.id]=x});
  SES={ids,idx:Math.min(opt.startIdx||0,Math.max(0,ids.length-1)),title:opt.title||'Practice',paper:opt.paper||null,lives:opt.lives,game:opt.game,seconds:opt.perQSeconds||opt.seconds,perQ:!!opt.perQSeconds,deadlines:{},remaining:{},timeouts:0,selfCheck:!!opt.selfCheck,picks:{},answeredMap:{},pairMap:{},confPicks:{},confPrev:{},score:0,combo:0,bestCombo:0,correct:0,answered:0,onIdx:opt.onIdx,lang:S.set.lang,deadline:opt.seconds?Date.now()+opt.seconds*1000:null,seq:0,cur:null};
  showQ();if(SES.seconds&&!SES.timer)SES.timer=setInterval(tick,500)}
-function tick(){if(!SES||!SES.deadline||SES.ended)return;const left=Math.max(0,SES.deadline-Date.now());const b=$('#tbar');if(b)b.style.transform='scaleX('+(left/(SES.seconds*1000))+')';const t=$('#tsec');if(t){t.textContent=Math.ceil(left/1000)+'s';t.classList.toggle('pulse',left<10000)}const tb=document.querySelector('.timerbar');if(tb)tb.classList.toggle('urgent',left<10000);if(left>0&&left<=5000){const sec=Math.ceil(left/1000);if(SES._tickSec!==sec){SES._tickSec=sec;beep('tick')}}else SES._tickSec=null;if(left<=0){if(SES.perQ)timeoutQ();else endGame('Time up!','clock')}}
+function tick(){if(!SES||!SES.deadline||SES.ended)return;const left=Math.max(0,SES.deadline-Date.now());const b=$('#tbar');if(b)b.style.transform='scaleX('+(left/(SES.seconds*1000))+')';const _sec=Math.ceil(left/1000);if(SES._shownSec!==_sec){SES._shownSec=_sec;const t=$('#tsec');if(t){t.textContent=_sec+'s';t.classList.toggle('pulse',left<10000&&!LOWEND)}const tb=document.querySelector('.timerbar');if(tb)tb.classList.toggle('urgent',left<10000)}if(left>0&&left<=5000){const sec=Math.ceil(left/1000);if(SES._tickSec!==sec){SES._tickSec=sec;beep('tick')}}else SES._tickSec=null;if(left<=0){if(SES.perQ)timeoutQ();else endGame('Time up!','clock')}}
 function timeoutQ(){if(!SES||SES.ended||SES.locked||!SES.cur)return;const q=SES.cur;if(q.id in SES.answeredMap)return;
  SES.answeredMap[q.id]=0;SES.answered++;SES.timeouts=(SES.timeouts||0)+1;SES.combo=0;SES.deadline=null;delete SES.deadlines[q.id];delete SES.remaining[q.id];
  S.att[q.id]={c:false,n:0,t:Date.now()};const dk=todayKey();S.days[dk]=(S.days[dk]||0)+1;save();
