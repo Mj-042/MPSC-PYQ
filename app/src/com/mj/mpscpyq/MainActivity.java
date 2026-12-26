@@ -103,7 +103,7 @@ public class MainActivity extends Activity{
   ensureChannel();
   web=new WebView(this);web.setBackgroundColor(Color.rgb(255,248,236));web.setOverScrollMode(View.OVER_SCROLL_NEVER);
   WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
-  s.setAllowFileAccess(true);s.setAllowFileAccessFromFileURLs(true);s.setAllowUniversalAccessFromFileURLs(true);s.setAllowContentAccess(false);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setDatabaseEnabled(false);s.setSaveFormData(false);s.setGeolocationEnabled(false);s.setMediaPlaybackRequiresUserGesture(true);s.setSupportZoom(false);
+  s.setAllowFileAccess(true);s.setAllowFileAccessFromFileURLs(true);s.setAllowUniversalAccessFromFileURLs(true);s.setAllowContentAccess(false);s.setCacheMode(WebSettings.LOAD_NO_CACHE);s.setDatabaseEnabled(false);s.setSaveFormData(false);s.setGeolocationEnabled(false);s.setMediaPlaybackRequiresUserGesture(false) /* v5.1.1: WebAudio sound effects (only when user enables them) must not be blocked by the media-gesture gate */;s.setSupportZoom(false);
   s.setLoadWithOverviewMode(true);s.setUseWideViewPort(true);s.setBuiltInZoomControls(false);s.setTextZoom(100);
   web.addJavascriptInterface(new Bridge(),"AndroidBridge");
   web.setWebViewClient(new WebViewClient());

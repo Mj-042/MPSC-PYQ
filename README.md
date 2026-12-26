@@ -6,7 +6,7 @@
 
 **4,749 previous-year questions · Marathi ⇄ English · detailed explanations · revision that remembers what you forget**
 
-![Release](https://img.shields.io/badge/release-v5.1.0-8C0902?style=for-the-badge)
+![Release](https://img.shields.io/badge/release-v5.1.1-8C0902?style=for-the-badge)
 ![Questions](https://img.shields.io/badge/questions-4%2C749-E6A341?style=for-the-badge)
 ![Android](https://img.shields.io/badge/Android-8.0%2B-2c7355?style=for-the-badge)
 ![Offline](https://img.shields.io/badge/works-100%25_offline-256d9e?style=for-the-badge)
@@ -26,8 +26,8 @@ Two builds, same question bank. Pick by phone storage, not by content:
 
 | Build | Size | What's inside | Download |
 | --- | ---: | --- | --- |
-| 🏔️ **Full** | ~50 MB | All 4,749 questions **plus 1,887 original question-paper images** | [⬇️ SahyadriQuest-full.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.1.0/SahyadriQuest-full.apk) |
-| 🪶 **Lite** | ~6 MB | All 4,749 questions, no paper images (34 image-only questions show a notice instead) | [⬇️ SahyadriQuest-lite.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.1.0/SahyadriQuest-lite.apk) |
+| 🏔️ **Full** | ~50 MB | All 4,749 questions **plus 1,887 original question-paper images** | [⬇️ SahyadriQuest-full.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.1.1/SahyadriQuest-full.apk) |
+| 🪶 **Lite** | ~6 MB | All 4,749 questions, no paper images (34 image-only questions show a notice instead) | [⬇️ SahyadriQuest-lite.apk](https://github.com/Mj-042/MPSC-PYQ/releases/download/v5.1.1/SahyadriQuest-lite.apk) |
 | 🚀 **All versions** | — | Release notes and older builds | [GitHub Releases](https://github.com/Mj-042/MPSC-PYQ/releases) |
 
 **Install:** download an APK → open it on Android 8.0+ → allow install from
@@ -35,13 +35,25 @@ your browser/file manager if Android asks → **Install**. First launch asks
 your name, a theme and a daily target. No account, no sign-up, no internet
 permission.
 
-> ⚠️ **Updating from v5.0.4 or older? Read this first.** v5.1.0 is signed
-> with a **new signing key**, so Android will not install it over the old
-> app. **Uninstall the old app first, then install v5.1.0.** Local progress
+> ⚠️ **Updating from v5.0.4 or older? Read this first.** Since v5.1.0 the
+> app is signed with a **new signing key**, so Android will not install it
+> over v5.0.4 or older. **Uninstall the old app first, then install
+> v5.1.1.** Local progress
 > (attempts, bookmarks, streak, settings) lives inside the old app and
 > **will be lost unless you export a backup first** (More → backup/export,
-> then import it in the new install). Future updates will install over
-> v5.1.0 normally and keep your progress.
+> then import it in the new install). Updating from v5.1.0 installs
+> over normally and keeps your progress.
+
+### ✨ What's new in v5.1.1
+
+- **Sound effects fixed:** turning sound **On** on the starting screen or
+  in More → settings now works, plays a confirmation chirp, saves
+  instantly, and stays in sync between both screens. Correct / wrong /
+  heart-lost / tab-change / flashcard sounds are louder and no longer
+  get swallowed by the old auto-suspending audio engine — including on
+  low-end phones like the Galaxy M11. Sound is still off by default;
+  no sound on every touch.
+- Installs over v5.1.0 normally, progress kept.
 
 ### ✨ What's new in v5.1.0
 

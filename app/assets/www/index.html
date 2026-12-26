@@ -1597,15 +1597,15 @@ function haptic(kind){
 }
 let _audio=null;
 const SOUNDS={
- confirm:[[659,0,.16,'triangle',.11],[988,.09,.26,'sine',.11]],
- good:[[784,0,.18,'sine',.12],[988,.08,.20,'sine',.11],[1175,.16,.28,'sine',.10]],
- bad:[[392,0,.16,'sine',.085,349],[311,.11,.22,'sine',.075,262]],
- flip:[[430,0,.18,'sine',.08,760]],
- ach:[[659,0,.20,'triangle',.11],[784,.10,.20,'triangle',.11],[988,.20,.22,'triangle',.11],[1319,.30,.38,'sine',.10]],
- mission:[[523,0,.20,'triangle',.10],[659,.11,.20,'triangle',.10],[784,.22,.22,'triangle',.10],[1047,.33,.26,'sine',.10],[1319,.45,.44,'sine',.09]],
- tick:[[1050,0,.05,'sine',.06]],
- timeup:[[392,0,.20,'triangle',.12],[330,.14,.20,'triangle',.12],[262,.28,.36,'triangle',.11]],
- heart:[[330,0,.20,'triangle',.15,240],[196,.12,.34,'sine',.13,130]]
+ confirm:[[659,0,.16,'triangle',.20],[988,.09,.26,'sine',.20]],
+ good:[[784,0,.18,'sine',.22],[988,.08,.20,'sine',.20],[1175,.16,.28,'sine',.18]],
+ bad:[[392,0,.16,'sine',.16,349],[311,.11,.22,'sine',.14,262]],
+ flip:[[430,0,.18,'sine',.14,760]],
+ ach:[[659,0,.20,'triangle',.20],[784,.10,.20,'triangle',.20],[988,.20,.22,'triangle',.20],[1319,.30,.38,'sine',.18]],
+ mission:[[523,0,.20,'triangle',.18],[659,.11,.20,'triangle',.18],[784,.22,.22,'triangle',.18],[1047,.33,.26,'sine',.18],[1319,.45,.44,'sine',.16]],
+ tick:[[1050,0,.05,'sine',.10]],
+ timeup:[[392,0,.20,'triangle',.22],[330,.14,.20,'triangle',.22],[262,.28,.36,'triangle',.20]],
+ heart:[[330,0,.20,'triangle',.26,240],[196,.12,.34,'sine',.22,130]]
 };
 /* calm tab chime: natural piano/marimba-like tone per tab (pentatonic).
    Each note = fundamental + decaying harmonics (2f/3f/4f, marimba-ish 3.92f
@@ -1614,39 +1614,72 @@ const SOUNDS={
 const TABNOTES={today:523.25,subjects:587.33,arena:659.25,journey:783.99,more:880};
 function tabNotes(v){
  const f=TABNOTES[v]||587.33,out=[];
- const partials=[[1,.030,.95],[2,.011,.55],[3,.005,.32],[3.92,.0035,.22],[4.16,.0018,.15]];
+ const partials=[[1,.060,.95],[2,.022,.55],[3,.010,.32],[3.92,.007,.22],[4.16,.0036,.15]];
  const melody=[[f,0,1],[f*1.5,.13,.62]]; /* root, then soft fifth */
  const echoes=[[0,1],[.19,.34],[.38,.15]]; /* reverb-ish tail */
  for(const m of melody)for(const e of echoes)for(const pt of partials)
   out.push([m[0]*pt[0],m[1]+e[0],pt[2],'sine',pt[1]*m[2]*e[1],null,.008]);
  return out;
 }
+/* v5.1.1 sound fix: the old engine auto-suspended the AudioContext 1.8s
+   after every beep and relied on resume() succeeding for the next one;
+   in Android WebView (media-gesture gate on, file:// origin) that resume
+   can stay suspended/reject, so notes were silently swallowed, and the
+   gains were too quiet for a low-end phone speaker anyway. Now: context
+   is created+resumed inside real taps (unlock below), never auto-
+   suspended while the app is visible, native gesture gate is off, and
+   toggling updates chips in place instead of re-rendering the screen. */
+function ensureAudio(){
+ try{
+  if(!_audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+   try{_audio=new AC({latencyHint:'interactive'})}catch(e){_audio=new AC()}}
+  if(_audio.state!=='running'){const pr=_audio.resume();if(pr&&pr.catch)pr.catch(()=>{})}
+  return _audio;
+ }catch(e){return null}
+}
+function unlockAudio(){
+ if(!S.set.sound)return;
+ const ctx=ensureAudio();if(!ctx||ctx.state!=='running')return;
+ try{const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.0001;
+  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.01)}catch(e){}
+}
+['pointerdown','touchend','click','keydown'].forEach(ev=>
+ document.addEventListener(ev,unlockAudio,{passive:true,capture:true}));
 function beep(kind,arg){
  if(!S.set.sound||document.hidden)return;
- try{
-  _audio=_audio||new (window.AudioContext||window.webkitAudioContext)();
-  clearTimeout(window._audioT);
-  const schedule=()=>{
+ const ctx=ensureAudio();if(!ctx)return;
+ const schedule=()=>{
   (kind==='tab'?tabNotes(arg):(SOUNDS[kind]||[])).forEach(n=>{
-   const o=_audio.createOscillator(),g=_audio.createGain(),t=_audio.currentTime+n[1];
+   const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+n[1];
    o.type=n[3];o.frequency.setValueAtTime(n[0],t);
    if(n[5])o.frequency.exponentialRampToValueAtTime(n[5],t+n[2]);
    g.gain.setValueAtTime(.0001,t);
    g.gain.exponentialRampToValueAtTime(n[4],t+(n[6]||.018));
    g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);
-   o.connect(g);g.connect(_audio.destination);o.start(t);o.stop(t+n[2]+.03);
+   o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+n[2]+.03);
   });
-  window._audioT=setTimeout(()=>{try{if(_audio&&_audio.state==='running')_audio.suspend()}catch(e){}},1800);
-  };
-  /* schedule only once the context is actually running (user-gesture resume),
-     otherwise notes can be swallowed while the context is suspended */
-  if(_audio.state==='suspended'){const pr=_audio.resume();if(pr&&pr.then)pr.then(schedule).catch(()=>{});else schedule()}
-  else schedule();
+ };
+ try{
+  if(ctx.state==='running')schedule();
+  else{const pr=ctx.resume();
+   if(pr&&pr.then)pr.then(schedule).catch(()=>{try{schedule()}catch(e){}});
+   else schedule()}
  }catch(e){}
 }
-function setSound(on){S.set.sound=!!on;save();renderKeep();if(on)beep('confirm')}
+function syncSoundChips(){
+ document.querySelectorAll('.sndchip').forEach(c=>
+  c.classList.toggle('on',(c.dataset.snd==='on')===!!S.set.sound));
+}
+function setSound(on){
+ S.set.sound=!!on;saveNow();syncSoundChips();
+ if(on){unlockAudio();beep('confirm');toast('Sound effects on')}
+ else toast('Sound effects off');
+}
 /* no generic touch sound: only specific events (correct/wrong/heart/tab/flip/achievement/mission/confirm) beep */
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&_audio&&_audio.state==='running'){try{_audio.suspend()}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){if(_audio&&_audio.state==='running'){try{_audio.suspend()}catch(e){}}}
+ else if(S.set.sound)ensureAudio();
+});
 /* original question crop images (offline, lazy) */
 let CROPS=null,_cropsP=null;
 async function loadCrops(){
@@ -2164,7 +2197,7 @@ function vOnboard(){const st=stats();app.innerHTML=`<div class="onboard">
  <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="obcustom" type="number" min="1" max="200" placeholder="Custom number" style="flex:1;margin:0" value="${esc(S.set.obCustom||'')}" oninput="captureOnboardDraft()"><button class="chip on" onclick="const v=Math.max(1,Math.min(200,+document.getElementById('obcustom').value||0));if(v){S.set.target=v;save();toast('Daily mission: '+v)}else toast('Enter 1–200')">Set custom</button></div></div>
  <h2 style="margin-top:16px">Daily mission mix</h2><div id="obmix">${[['balanced','balance','Balanced'],['weak','target','Weak-heavy'],['new','sprout','New-heavy'],['revision','repeat','Revision-heavy']].map(m=>`<button class="chip ${S.set.mix===m[0]?'on':''}" onclick="S.set.mix='${m[0]}';save();[...this.parentNode.children].forEach(x=>x.classList.remove('on'));this.classList.add('on')">${ico(m[1])} ${m[2]}</button>`).join('')}</div>
  <h2 style="margin-top:16px">Animation</h2><div id="obanim">${[['full','spark','Full'],['reduced','leaf','Reduced'],['off','pause','Off']].map(m=>`<button class="chip ${S.set.anim===m[0]?'on':''}" onclick="S.set.anim='${m[0]}';save();applyTheme();[...this.parentNode.children].forEach(x=>x.classList.remove('on'));this.classList.add('on')">${ico(m[1])} ${m[2]}</button>`).join('')}</div>
- <h2 style="margin-top:16px">Sound effects</h2><p class="mut">Off by default — no sound on every touch. Turn on only if you want correct, wrong, heart-lost & tab-change sounds.</p><div><button class="chip sndchip ${S.set.sound?'on':''}" onclick="setSound(true)">On</button><button class="chip sndchip ${!S.set.sound?'on':''}" onclick="setSound(false)">Off</button></div>
+ <h2 style="margin-top:16px">Sound effects</h2><p class="mut">Off by default — no sound on every touch. Turn on only if you want correct, wrong, heart-lost & tab-change sounds.</p><div><button type="button" data-snd="on" class="chip sndchip ${S.set.sound?'on':''}" onclick="setSound(true)">On</button><button type="button" data-snd="off" class="chip sndchip ${!S.set.sound?'on':''}" onclick="setSound(false)">Off</button></div>
  <h2 style="margin-top:16px">Achievement notifications</h2><p class="mut">Celebrate unlocks in-app, and optionally with an Android notification. Permission is asked only if you tap Enable.</p><div id="obnotify">${onboardNotifyHTML()}</div>
  <button class="btn" onclick="finishOnboard()">Start my quest ${ICO.arrowR}</button><p class="mut" style="text-align:center;margin-top:12px">Built by MJ with love ${ico('heart')}</p></div></div>`;
  setDockVisible(false);window.scrollTo(0,0)}
@@ -2458,10 +2491,10 @@ function vMore(){app.innerHTML=`<div class="eyebrow">Settings & backup</div><h1>
  ${notifyCardHTML()}
  <div class="card"><h2>${ico('spark')} Feedback</h2>
  <label class="mut">Haptic feedback (no extra permission)</label><div><button class="chip ${S.set.haptic?'on':''}" onclick="S.set.haptic=true;save();renderKeep();haptic('success')">On</button><button class="chip ${!S.set.haptic?'on':''}" onclick="S.set.haptic=false;save();renderKeep()">Off</button></div>
- <label class="mut">Sound effects — off by default. Turn on for correct, wrong, heart lost & tab change only; no sound on every touch (offline)</label><div><button class="chip sndchip ${S.set.sound?'on':''}" onclick="setSound(true)">On</button><button class="chip sndchip ${!S.set.sound?'on':''}" onclick="setSound(false)">Off</button></div></div>
+ <label class="mut">Sound effects — off by default. Turn on for correct, wrong, heart lost & tab change only; no sound on every touch (offline)</label><div><button type="button" data-snd="on" class="chip sndchip ${S.set.sound?'on':''}" onclick="setSound(true)">On</button><button type="button" data-snd="off" class="chip sndchip ${!S.set.sound?'on':''}" onclick="setSound(false)">Off</button></div></div>
  <div class="card"><h2>${ico('archive')} Progress backup</h2><p class="mut">Progress is saved on this phone automatically, fully offline.</p>
  <button class="btn alt" onclick="exportData()">${ico('download')} Copy backup</button><textarea id="imp" rows="3" placeholder="Paste backup to import"></textarea><button class="btn ghost" onclick="importData()">${ico('upload')} Import backup</button></div>
- <div class="card"><h2>${ico('info')} About</h2><p><b>Sahyadri Quest</b> · MPSC PYQ v5.1.0 · 4,749 questions · 2,801 detailed explanations · 1,887 original question images · Exam 24 Jan 2027<br><span class="mut">Works fully offline. No internet needed.</span></p>
+ <div class="card"><h2>${ico('info')} About</h2><p><b>Sahyadri Quest</b> · MPSC PYQ v5.1.1 · 4,749 questions · 2,801 detailed explanations · 1,887 original question images · Exam 24 Jan 2027<br><span class="mut">Works fully offline. No internet needed.</span></p>
  <p><b>Open source on GitHub</b><br><a href="https://github.com/Mj-042/MPSC-PYQ" onclick="return openGitHub(event)" style="color:var(--acc);font-weight:700;word-break:break-all">github.com/Mj-042/MPSC-PYQ</a></p>
  <button class="btn alt" onclick="openGitHub(event)">${ico('upload')} View GitHub repository</button>
  <button class="btn ghost" onclick="confirmReset()">${ico('refresh')} Reset progress</button>
